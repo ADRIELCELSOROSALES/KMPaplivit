@@ -13,11 +13,5 @@
 	<string>$(APLIVIT_OFFLINE_ONLY)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
-	<!-- DEV: permite HTTP plano hacia el backend local. Quitar cuando el backend sea HTTPS fijo. -->
-	<key>NSAppTransportSecurity</key>
-	<dict>
-		<key>NSAllowsArbitraryLoads</key>
-		<true/>
-	</dict>
 </dict>
 </plist>

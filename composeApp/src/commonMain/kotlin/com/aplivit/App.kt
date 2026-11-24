@@ -37,14 +37,19 @@ fun App() {
             syncFinished = true
             return@LaunchedEffect
         }
-        if (!session.isSignedIn()) {
-            val signedIn = runCatching { session.signIn() }.getOrDefault(false)
-            if (!signedIn) devAuthToken()?.let { session.useTokenForDev(it) }
-        }
         // El home se muestra recién cuando el sync trajo el progreso de la cuenta, así el alumno
         // arranca en el nivel donde quedó (y no en el que tenía el espejo local). Con tope de
-        // tiempo: si la red está lenta, se juega con lo cacheado en vez de dejarlo en el splash.
-        runCatching { withTimeoutOrNull(SYNC_TIMEOUT_MS) { syncCoordinator.sync() } }
+        // tiempo TOTAL (login + sync): si la red o el backend andan mal, se juega con lo cacheado
+        // en vez de dejarlo en el splash.
+        runCatching {
+            withTimeoutOrNull(STARTUP_TIMEOUT_MS) {
+                if (!session.isSignedIn()) {
+                    val signedIn = runCatching { session.signIn() }.getOrDefault(false)
+                    if (!signedIn) devAuthToken()?.let { session.useTokenForDev(it) }
+                }
+                syncCoordinator.sync()
+            }
+        }
         syncFinished = true
     }
 
@@ -63,5 +68,5 @@ fun App() {
     }
 }
 
-/** Tope de espera del sync inicial antes de dejar entrar al home con lo que haya cacheado. */
-private const val SYNC_TIMEOUT_MS = 8_000L
+/** Tope de espera del login + sync inicial antes de dejar entrar al home con lo cacheado. */
+private const val STARTUP_TIMEOUT_MS = 10_000L

@@ -4,6 +4,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.call.HttpClientCall
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.plugins.HttpSend
+import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.ResponseException
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
@@ -39,6 +40,12 @@ fun createApiHttpClient(
 ): HttpClient =
     HttpClient(engine) {
         expectSuccess = true
+        // Sin tope, iOS espera 60 s por request y un backend caído deja la app en el splash.
+        install(HttpTimeout) {
+            connectTimeoutMillis = 5_000
+            requestTimeoutMillis = 10_000
+            socketTimeoutMillis = 10_000
+        }
         install(ContentNegotiation) {
             json(
                 Json {
