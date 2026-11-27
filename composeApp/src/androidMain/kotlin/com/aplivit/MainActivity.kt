@@ -6,6 +6,12 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import com.aplivit.core.port.SpeechSynthesizer
 import com.aplivit.core.port.UsageTracker
 import com.aplivit.di.appModule
@@ -46,7 +52,11 @@ class MainActivity : ComponentActivity() {
             modules(appModule)
         }
         setContent {
-            App()
+            // enableEdgeToEdge() dibuja bajo las barras del sistema: sin este padding la UI se
+            // monta sobre el reloj y la navegación. El fondo cubre las franjas.
+            Box(Modifier.fillMaxSize().background(Color(0xFFFDFCFA)).safeDrawingPadding()) {
+                App()
+            }
         }
     }
 
