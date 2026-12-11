@@ -1,5 +1,6 @@
 package com.aplivit.auth
 
+import com.aplivit.account.AccountState
 import com.aplivit.infrastructure.remote.AuthApi
 import com.aplivit.infrastructure.remote.dto.GameCenterLoginRequestDto
 import kotlinx.coroutines.sync.Mutex
@@ -12,7 +13,8 @@ import kotlinx.coroutines.sync.withLock
 class SessionManager(
     private val authApi: AuthApi,
     private val tokenStore: TokenStore,
-    private val platformSignIn: PlatformGameSignIn
+    private val platformSignIn: PlatformGameSignIn,
+    private val accountState: AccountState
 ) {
 
     // Serializa las renovaciones: varios requests en paralelo pueden recibir 401 a la vez y no
@@ -23,6 +25,8 @@ class SessionManager(
 
     /** Login completo (nativo -> backend -> token guardado). false si el usuario canceló. */
     suspend fun signIn(): Boolean {
+        // Cuenta recién borrada: nadie vuelve a loguear (ni un 401 en background) hasta el ▶.
+        if (accountState.blocksSignIn) return false
         val credential = platformSignIn.signIn() ?: return false
         val response = when (credential) {
             is PlatformSignInResult.PlayGames ->
@@ -40,6 +44,8 @@ class SessionManager(
                     )
                 )
         }
+        // Un login que arrancó antes del borrado no puede guardar su token después.
+        if (accountState.blocksSignIn) return false
         tokenStore.save(response.token, response.expiresAtUtc)
         return true
     }
@@ -60,7 +66,7 @@ class SessionManager(
             tokenStore.clear()
             val signedIn = runCatching { signIn() }.getOrDefault(false)
             // Fallback de dev (null en release): permite seguir probando sin el login nativo.
-            if (!signedIn) devAuthToken()?.let { useTokenForDev(it) }
+            if (!signedIn && !accountState.blocksSignIn) devAuthToken()?.let { useTokenForDev(it) }
             tokenStore.isSignedIn()
         }
     }

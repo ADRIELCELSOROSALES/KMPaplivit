@@ -118,7 +118,7 @@ fun VocalizeExerciseScreen(
             // Indicador de escucha
             if (state.isListening) {
                 Text(
-                    text = "🎙 Escuchando…",
+                    text = "🎙 …",
                     fontSize = 18.sp,
                     color = AppColors.InkDark,
                     fontWeight = FontWeight.Medium,

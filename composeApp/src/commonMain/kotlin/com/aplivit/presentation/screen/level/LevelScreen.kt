@@ -59,7 +59,7 @@ fun LevelScreen(levelId: Int, onStartGames: () -> Unit, onBack: () -> Unit) {
                 verticalArrangement = Arrangement.Center,
             ) {
                 Text(
-                    text = "Nivel ${level.id}",
+                    text = "${strings.level} ${level.id}",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = AppColors.InkDark,
@@ -101,7 +101,7 @@ fun LevelScreen(levelId: Int, onStartGames: () -> Unit, onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text(
-                text = "Nivel ${level.id}",
+                text = "${strings.level} ${level.id}",
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
                 color = AppColors.InkDark,

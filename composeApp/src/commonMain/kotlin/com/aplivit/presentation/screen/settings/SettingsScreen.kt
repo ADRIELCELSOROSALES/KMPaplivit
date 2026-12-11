@@ -1,5 +1,22 @@
 package com.aplivit.presentation.screen.settings
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import com.aplivit.account.AccountDeletion
+import com.aplivit.account.DeletionResult
+import com.aplivit.config.offlineOnly
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -39,7 +56,10 @@ private val languageFlags = mapOf(
 )
 
 @Composable
-fun SettingsScreen(onBack: () -> Unit) {
+fun SettingsScreen(onBack: () -> Unit, onRestart: () -> Unit) {
+    val accountDeletion: AccountDeletion = koinInject()
+    val scope = rememberCoroutineScope()
+    var eraseStep by remember { mutableStateOf<EraseStep>(EraseStep.Idle) }
     val repo: ProgressRepository = koinInject()
     val tts: SpeechSynthesizer = koinInject()
     val contentRepository: com.aplivit.core.port.ContentRepository = koinInject()
@@ -52,13 +72,19 @@ fun SettingsScreen(onBack: () -> Unit) {
         tts.speakAndWait(strings.settings)
     }
 
-    Column(
+    val eraseLabel = if (offlineOnly) strings.resetProgress else strings.deleteAccount
+
+    if (eraseStep == EraseStep.Idle) Column(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        IconButton(onClick = onBack, modifier = Modifier.align(Alignment.Start).size(56.dp)) {
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = strings.back, tint = AppColors.InkDark)
+        }
         Text(
             text = strings.settings,
             fontSize = 28.sp,
@@ -83,11 +109,43 @@ fun SettingsScreen(onBack: () -> Unit) {
                 isSelected = isSelected,
                 onClick = {
                     vm.selectLanguage(language)
-                    onBack()
+                    if (isSelected) onBack() else onRestart()
                 }
             )
         }
+
+        // Separado de los idiomas para que no se toque sin querer.
+        OutlinedButton(
+            onClick = { tts.stop(); eraseStep = EraseStep.Confirm },
+            modifier = Modifier.padding(top = 32.dp).fillMaxWidth().height(72.dp),
+            shape = RoundedCornerShape(12.dp),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFC62828))
+        ) {
+            Icon(Icons.Filled.Delete, contentDescription = null, modifier = Modifier.size(32.dp))
+            Text(text = "  $eraseLabel", fontSize = 20.sp)
+        }
     }
+
+    EraseDataOverlay(
+        step = eraseStep,
+        question = if (offlineOnly) strings.resetProgressQuestion else strings.deleteAccountQuestion,
+        strings = strings,
+        tts = tts,
+        onConfirm = {
+            if (offlineOnly) {
+                accountDeletion.resetLocalData()
+                onRestart()
+            } else {
+                eraseStep = EraseStep.Working
+                scope.launch {
+                    val result = accountDeletion.deleteAccount()
+                    // En éxito no hay nada que hacer acá: App muestra "cuenta eliminada".
+                    if (result != DeletionResult.SUCCESS) eraseStep = EraseStep.Failed(result)
+                }
+            }
+        },
+        onDismiss = { eraseStep = EraseStep.Idle }
+    )
 }
 
 @Composable

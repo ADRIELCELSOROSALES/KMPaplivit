@@ -36,6 +36,7 @@ fun BaseExerciseScreen(
     onBackClick: () -> Unit,
     onForwardClick: () -> Unit,
     forwardEnabled: Boolean,
+    tutorButton: @Composable () -> Unit = {},
     content: @Composable () -> Unit
 ) {
     val isLandscape = rememberIsLandscape()
@@ -63,6 +64,7 @@ fun BaseExerciseScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 TopIconButton(Icons.Filled.Mic, onMicClick, iconBtnSize, iconSize, cornerRadius)
+                tutorButton()
                 TopIconButton(Icons.Filled.Hearing, onListenClick, iconBtnSize, iconSize, cornerRadius)
             }
 

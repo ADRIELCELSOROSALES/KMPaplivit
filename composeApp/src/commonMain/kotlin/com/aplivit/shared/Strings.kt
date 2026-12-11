@@ -42,7 +42,16 @@ data class AppStrings(
     val learnToRead: String,
     val recapTitle: String,
     val levelIntro: String,     // "Vamos a aprender la palabra" — used for TTS to avoid isolated syllable tokens
-    val allLevelsCompleted: String
+    val allLevelsCompleted: String,
+    val level: String,
+    val tutorHold: String,
+    val deleteAccount: String,
+    val deleteAccountQuestion: String,
+    val accountDeleted: String,
+    val resetProgress: String,
+    val resetProgressQuestion: String,
+    val deleteNoConnection: String,
+    val deleteFailed: String
 )
 
 fun stringsFor(language: AppLanguage): AppStrings = when (language) {
@@ -86,7 +95,16 @@ fun stringsFor(language: AppLanguage): AppStrings = when (language) {
         learnToRead = "Aprende a leer",
         recapTitle = "Repaso",
         levelIntro = "Vamos a aprender la palabra",
-        allLevelsCompleted = "¡Felicitaciones! Completaste todos los niveles."
+        allLevelsCompleted = "¡Felicitaciones! Completaste todos los niveles.",
+        level = "Nivel",
+        tutorHold = "Para tutores. Mantené presionado.",
+        deleteAccount = "Eliminar cuenta",
+        deleteAccountQuestion = "¿Eliminar la cuenta y todo el progreso? No se puede deshacer.",
+        accountDeleted = "Cuenta eliminada",
+        resetProgress = "Borrar progreso",
+        resetProgressQuestion = "¿Borrar todo el progreso de este dispositivo? No se puede deshacer.",
+        deleteNoConnection = "No hay conexión. Intentá de nuevo.",
+        deleteFailed = "Algo salió mal. No se borró nada."
     )
     AppLanguage.ENGLISH -> AppStrings(
         splashWelcome = "Welcome to Aplivit",
@@ -128,7 +146,16 @@ fun stringsFor(language: AppLanguage): AppStrings = when (language) {
         learnToRead = "Learn to read",
         recapTitle = "Review",
         levelIntro = "Let's learn the word",
-        allLevelsCompleted = "Congratulations! You completed all levels."
+        allLevelsCompleted = "Congratulations! You completed all levels.",
+        level = "Level",
+        tutorHold = "For tutors. Press and hold.",
+        deleteAccount = "Delete account",
+        deleteAccountQuestion = "Delete the account and all progress? This cannot be undone.",
+        accountDeleted = "Account deleted",
+        resetProgress = "Reset progress",
+        resetProgressQuestion = "Erase all progress on this device? This cannot be undone.",
+        deleteNoConnection = "No connection. Please try again.",
+        deleteFailed = "Something went wrong. Nothing was deleted."
     )
     AppLanguage.FRENCH -> AppStrings(
         splashWelcome = "Bienvenue sur Aplivit",
@@ -170,6 +197,15 @@ fun stringsFor(language: AppLanguage): AppStrings = when (language) {
         learnToRead = "Apprendre à lire",
         recapTitle = "Révision",
         levelIntro = "Apprenons le mot",
-        allLevelsCompleted = "Félicitations ! Tu as complété tous les niveaux."
+        allLevelsCompleted = "Félicitations ! Tu as complété tous les niveaux.",
+        level = "Niveau",
+        tutorHold = "Pour les tuteurs. Maintiens le doigt appuyé.",
+        deleteAccount = "Supprimer le compte",
+        deleteAccountQuestion = "Supprimer le compte et toute la progression ? Action irréversible.",
+        accountDeleted = "Compte supprimé",
+        resetProgress = "Effacer la progression",
+        resetProgressQuestion = "Effacer toute la progression de cet appareil ? Action irréversible.",
+        deleteNoConnection = "Pas de connexion. Réessaie.",
+        deleteFailed = "Une erreur est survenue. Rien n'a été supprimé."
     )
 }

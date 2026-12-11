@@ -54,7 +54,7 @@ class SettingsProgressRepository(private val settings: Settings) : ProgressRepos
     }
 
     override fun getSelectedLanguage(): AppLanguage {
-        val default = AppLanguage.fromCode(AppConfig.DEFAULT_LANGUAGE_CODE)
+        val default = AppLanguage.fromCode(AppConfig.defaultLanguageCode)
         val code = settings.getString(KEY_SELECTED_LANGUAGE, default.code)
         return AppLanguage.entries.find { it.code == code } ?: default
     }

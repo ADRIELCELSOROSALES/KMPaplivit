@@ -3,10 +3,13 @@ package com.aplivit
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.aplivit.account.AccountDeletion
+import com.aplivit.account.AccountState
 import com.aplivit.auth.SessionManager
 import com.aplivit.auth.devAuthToken
 import com.aplivit.config.offlineOnly
@@ -14,6 +17,7 @@ import com.aplivit.core.port.ProgressRepository
 import com.aplivit.core.port.SpeechSynthesizer
 import com.aplivit.offline.SyncCoordinator
 import com.aplivit.presentation.navigation.AppNavigation
+import com.aplivit.presentation.screen.account.AccountDeletedScreen
 import com.aplivit.shared.stringsFor
 import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.compose.koinInject
@@ -27,11 +31,16 @@ fun App() {
     val session: SessionManager = koinInject()
     val syncCoordinator: SyncCoordinator = koinInject()
 
+    val accountState: AccountState = koinInject()
+    val accountDeletion: AccountDeletion = koinInject()
+    val accountDeleted by accountState.deleted.collectAsState()
+
     // Login al abrir + sync offline-first. Primero el login nativo real (Play Games en Android /
     // Game Center en iOS); si falla o el usuario cancela, cae al token de dev (solo en debug, ver
     // [devAuthToken]). El sync sube intentos pendientes, refresca el catálogo y reconcilia el
     // progreso de la cuenta. Nada acá bloquea ni rompe la UI (runCatching).
-    LaunchedEffect(Unit) {
+    LaunchedEffect(accountDeleted) {
+        if (accountDeleted) return@LaunchedEffect
         // Modo offline: ni login ni sync, se juega directo con el contenido local.
         if (offlineOnly) {
             syncFinished = true
@@ -54,7 +63,13 @@ fun App() {
     }
 
     MaterialTheme {
-        if (showSplash || !syncFinished) {
+        if (accountDeleted) {
+            AccountDeletedScreen(progressRepository.getSelectedLanguage(), tts) {
+                showSplash = true
+                syncFinished = false
+                accountDeletion.startOver()
+            }
+        } else if (showSplash || !syncFinished) {
             val language = progressRepository.getSelectedLanguage()
             val strings = stringsFor(language)
             SplashScreen(

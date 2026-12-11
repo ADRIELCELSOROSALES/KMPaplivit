@@ -1,5 +1,8 @@
 package com.aplivit.di
 
+import com.aplivit.account.AccountDeletion
+import com.aplivit.account.AccountState
+import com.aplivit.infrastructure.remote.AccountApi
 import com.aplivit.core.domain.usecase.CompleteGameUseCase
 import com.aplivit.core.domain.usecase.GetLevelsUseCase
 import com.aplivit.core.domain.usecase.NavigationUseCase
@@ -76,7 +79,10 @@ val appModule = module {
     single { ProgressApi(get()) }
     single { ContentCache(get()) }
     single { AttemptQueue(get()) }
-    single { SessionManager(get(), get(), get()) }
+    single { SessionManager(get(), get(), get(), get()) }
+    single { AccountState(get()) }
+    single { AccountApi(get()) }
+    single { AccountDeletion(get(), get(), get(), get(), get(), get()) }
     single<ContentRepository> {
         if (offlineOnly) return@single LocalOnlyContentRepository()
         OfflineContentRepository(

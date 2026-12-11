@@ -47,7 +47,7 @@ fun LevelCard(
         Column {
             val textColor = if (!isUnlocked) AppColors.InkDark else Color.White
             Text(
-                text = "Nivel ${level.id}",
+                text = "${level.id}",
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
                 color = textColor

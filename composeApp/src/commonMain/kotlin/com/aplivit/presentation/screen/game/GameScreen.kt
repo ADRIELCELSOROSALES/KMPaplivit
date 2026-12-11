@@ -28,13 +28,15 @@ import com.aplivit.core.port.SpeechRecognizer
 import com.aplivit.core.port.SpeechSynthesizer
 import com.aplivit.presentation.component.AppColors
 import com.aplivit.presentation.component.BaseExerciseScreen
+import com.aplivit.presentation.component.TutorButton
 import org.koin.compose.koinInject
 
 @Composable
 fun GameScreen(
     levelId: Int,
     onCompleted: (nextLevelId: Int) -> Unit,
-    onBackNavigate: () -> Unit
+    onBackNavigate: () -> Unit,
+    onOpenSettings: () -> Unit
 ) {
     val getLevels: GetLevelsUseCase = koinInject()
     val completeGame: CompleteGameUseCase = koinInject()
@@ -61,6 +63,12 @@ fun GameScreen(
 
     val level = state.level ?: run {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Box(Modifier.align(Alignment.TopCenter).padding(16.dp)) {
+                TutorButton(
+                    onPressStart = { tts.speak(state.strings.tutorHold) },
+                    onUnlocked = { tts.stop(); onOpenSettings() }
+                )
+            }
             Text(
                 text = state.strings.allLevelsCompleted,
                 fontSize = 28.sp,
@@ -105,7 +113,16 @@ fun GameScreen(
             val (nextLevel, _) = navUseCase.goForward(levelId, 1)
             onCompleted(nextLevel)
         },
-        forwardEnabled = forwardEnabled
+        forwardEnabled = forwardEnabled,
+        tutorButton = {
+            TutorButton(
+                onPressStart = {
+                    if (state.isListening) vm.stopListening()
+                    tts.speak(state.strings.tutorHold)
+                },
+                onUnlocked = { tts.stop(); onOpenSettings() }
+            )
+        }
     ) {
         when (state.currentStep) {
             GameStep.DRAG_DROP -> DragDropGameScreen(

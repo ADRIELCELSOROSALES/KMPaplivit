@@ -83,6 +83,8 @@ class ProgressSyncTest {
         }
         val client = createApiHttpClient(engine, tokenProvider = { "token-de-prueba" })
         val progressRepository = SettingsProgressRepository(settings)
+        // Las respuestas simuladas vienen en español; el idioma por defecto online es inglés.
+        progressRepository.saveSelectedLanguage(AppLanguage.SPANISH)
 
         return OfflineContentRepository(
             contentApi = ContentApi(client),

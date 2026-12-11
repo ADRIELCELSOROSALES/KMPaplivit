@@ -3,8 +3,9 @@ package com.aplivit.config
 /**
  * Configuración central de la app.
  *
- * Idioma por defecto: 1 = Español, 2 = Francés, 3 = Inglés
+ * Códigos de idioma: 1 = Español, 2 = Francés, 3 = Inglés
  */
 object AppConfig {
-    const val DEFAULT_LANGUAGE_CODE = 1
+    /** La variante online arranca en inglés; la offline, en español. */
+    val defaultLanguageCode: Int get() = if (offlineOnly) 1 else 3
 }

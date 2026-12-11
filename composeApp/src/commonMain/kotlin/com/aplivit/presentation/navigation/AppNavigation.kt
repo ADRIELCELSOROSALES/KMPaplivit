@@ -31,6 +31,7 @@ import com.aplivit.presentation.screen.game.GameScreen
 import com.aplivit.presentation.screen.home.HomeScreen
 import com.aplivit.presentation.screen.level.LevelScreen
 import com.aplivit.presentation.screen.recap.RecapScreen
+import com.aplivit.presentation.screen.settings.SettingsScreen
 import kotlinx.serialization.Serializable
 import org.koin.compose.koinInject
 
@@ -46,6 +47,7 @@ private data class GameRoute(val levelId: Int)
 @Serializable
 private data class RecapRoute(val nextLevelId: Int)
 
+private const val ROUTE_SETTINGS = "settings"
 private const val ROUTE_TOUCH_TEST = "touch_test"
 private const val ROUTE_TOUCH_SYLLABLE_TEST = "touch_syllable_test"
 private const val ROUTE_TOUCH_ORDER_TEST = "touch_order_test"
@@ -93,6 +95,7 @@ fun AppNavigation() {
             val levelId = route.levelId
             GameScreen(
                 levelId = levelId,
+                onOpenSettings = { navController.navigate(ROUTE_SETTINGS) { launchSingleTop = true } },
                 onCompleted = { nextLevelId ->
                     if (nextLevelId > TOTAL_LEVELS) {
                         navController.navigate(HomeRoute(completed = true)) {
@@ -124,6 +127,13 @@ fun AppNavigation() {
                         }
                     }
                 }
+            )
+        }
+        composable(ROUTE_SETTINGS) {
+            // Tras cambiar de idioma o borrar datos, se vuelve a entrar desde el Home.
+            SettingsScreen(
+                onBack = { navController.popBackStack() },
+                onRestart = { navController.navigate(HomeRoute()) { popUpTo(0) { inclusive = true } } }
             )
         }
         composable<RecapRoute> { backStackEntry ->
